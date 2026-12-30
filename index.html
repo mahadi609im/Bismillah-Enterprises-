@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BAP — বিসমিল্লাহ এন্টারপ্রাইজ</title>
+<meta name="claude:search" content="A Bangla dealership ledger app, like a tali khata. You keep shop dues, products, stock and orders, and copy a text backup. Red ledger-book style.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#17231f;--dim:#5b6b65;--line:#cfdad5;--red:#a81e2d;--on:#fff;--ok:#146c43;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101815;--card:#19231f;--ink:#e8efec;--dim:#9db0a8;--line:#31413b;--red:#c9404e;--ok:#5cc491}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101815;--card:#19231f;--ink:#e8efec;--dim:#9db0a8;--line:#31413b;--red:#c9404e;--ok:#5cc491}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
+header{background:var(--red);color:var(--on);padding:14px 16px}
+h1{margin:0;font-size:20px}h2{font-size:17px;margin:18px 0 8px}
+#due{font-size:34px;font-weight:700}
+nav{display:flex;border-bottom:2px solid var(--red);background:var(--card)}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--ink)}
+nav button[aria-current=true]{background:var(--red);color:var(--on)}
+main{max-width:640px;margin:auto;padding:12px}
+input,select,textarea,button{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+input,select,textarea{width:100%}
+button{font-weight:600;cursor:pointer}
+.go{background:var(--red);color:var(--on);border-color:var(--red)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:center}
+small{color:var(--dim);display:block}
+.bad{color:var(--red);font-weight:700}.ok{color:var(--ok);font-weight:700}
+#msg{color:var(--red);font-weight:600;min-height:24px}
+
+body{padding-bottom:96px}
+header{margin:0 auto;max-width:640px;border-radius:0 0 24px 24px;padding:16px 20px 20px}
+h1{font-size:18px;font-weight:600;margin-bottom:14px}
+#due{font-size:42px;line-height:1.2}
+#sum{display:inline-block;margin-top:6px;padding:2px 12px;border-radius:99px;background:#ffffff2e;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:auto;border-top:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:13px;padding:4px;color:var(--dim)}
+nav svg{width:48px;height:28px;padding:3px 13px;border-radius:99px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=true]{background:none;color:var(--red)}
+nav button[aria-current=true] svg{background:var(--red);color:var(--on)}
+main{padding:14px}
+input,select,textarea,button{border-radius:12px;min-height:46px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:0 14px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;display:flex;justify-content:space-between;list-style:none}
+summary::after{content:"+";color:var(--red);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details .f{padding-bottom:14px}
+details .go{grid-column:1/-1}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.row>span:first-child{flex:1;min-width:0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--red);color:var(--on);display:grid;place-items:center;font-weight:700;flex:none}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:6;min-height:0;text-align:center}
+#msg:empty{display:none}
+button:active{transform:scale(.97)}
+</style></head><body>
+<header><h1>বিসমিল্লাহ এন্টারপ্রাইজ (BAP)</h1>মোট বাকি পাবেন<div id="due"></div><div id="sum"></div></header>
+<nav id="nav"></nav>
+<main><div id="msg" role="status"></div><div id="view"></div></main>
+<script>
+const KEY='bap-v1';
+let D={shops:[],items:[],orders:[],log:[]},tab=0,canSave=true;
+try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){canSave=false}
+const $=id=>document.getElementById(id);
+const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
+const num=v=>Number(String(v).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/,/g,''));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>new Date().toLocaleDateString('bn-BD');
+let tm;const say=t=>{$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',3000)};
+function save(){try{if(!canSave)throw 0;localStorage.setItem(KEY,JSON.stringify(D));say('সেভ হয়েছে')}catch(e){say('সেভ হয়নি। এই ব্রাউজারে ডাটা রাখা যাচ্ছে না।')}render()}
+const find=(a,id)=>a.find(x=>x.id==id);
+const opts=a=>a.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+const inp=(id,p,n)=>`<input id="${id}" placeholder="${p}" aria-label="${p}"${n?' inputmode="decimal"':''}>`;
+const sel=(id,a,l)=>`<select id="${id}" aria-label="${l}"><option value="">${l}</option>${opts(a)}</select>`;
+const btn=(t,a,c='go')=>`<button class="${c}" onclick="${a}">${t}</button>`;
+const list=(a,e)=>a.length?a.join(''):`<small>${e}</small>`;
+
+const views=[
+['খাতা',()=>`<details><summary>নতুন দোকান</summary><div class="f">${inp('sn','দোকানের নাম')}${inp('sd','আগের বাকি',1)}${btn('দোকান যোগ করুন','addShop()')}</div></details>
+<details><summary>টাকা জমা</summary><div class="f">${sel('ps',D.shops,'দোকান')}${inp('pa','জমার টাকা',1)}${btn('জমা করুন','pay()')}</div></details>
+<h2>দোকানের তালিকা</h2>${list(D.shops.map(s=>`<div class="row"><b class="av">${esc([...s.name][0])}</b><span>${esc(s.name)}</span><span class="${s.due>0?'bad':'ok'}">৳${bn(s.due)}</span></div>`),'আগে একটি দোকান যোগ করুন।')}
+<h2>সাম্প্রতিক লেনদেন</h2>${list(D.log.slice(-30).reverse().map(l=>`<div class="row"><span>${esc(l.t)}<small>${l.d}</small></span></div>`),'এখনো লেনদেন নেই।')}`],
+['স্টক',()=>`<details><summary>নতুন পণ্য</summary><div class="f">${inp('in','পণ্যের নাম')}<select id="iu" aria-label="একক"><option>পিস</option><option>কার্টন</option><option>বস্তা</option></select>${inp('ib','কেনা দাম',1)}${inp('is','বিক্রির দাম',1)}${inp('iq','বর্তমান স্টক',1)}${btn('পণ্য যোগ করুন','addItem()')}</div></details>
+<details><summary>মাল কেনা</summary><div class="f">${sel('bi',D.items,'পণ্য')}${inp('bq','পরিমাণ',1)}${btn('স্টকে যোগ করুন','buy()')}</div></details>
+<h2>স্টক</h2>${list(D.items.map(i=>`<div class="row"><span>${esc(i.name)}<small>কেনা ৳${bn(i.buy)}, বিক্রি ৳${bn(i.sell)}</small></span><span class="${i.qty<=5?'bad':'ok'}">${bn(i.qty)} ${i.unit}${i.qty<0?' (ঘাটতি)':i.qty==0?' (শেষ)':i.qty<=5?' (কম)':''}</span></div>`),'আগে একটি পণ্য যোগ করুন।')}`],
+['অর্ডার',()=>`<details><summary>অর্ডার নিন</summary><div class="f">${sel('os',D.shops,'দোকান')}${sel('oi',D.items,'পণ্য')}${inp('oq','পরিমাণ',1)}${btn('অর্ডার রাখুন','addOrder()')}</div></details><small>মাল না থাকলেও অগ্রিম অর্ডার রাখা যাবে।</small>
+<h2>মাল বের করতে হবে</h2>${list(D.orders.map(o=>{const s=find(D.shops,o.s),i=find(D.items,o.i);return`<div class="row"><span>${esc(s.name)}<small>${esc(i.name)} ${bn(o.q)} ${i.unit}, ৳${bn(o.q*o.price)}</small></span><span>${btn('কনফার্ম',`confirmOrder(${o.id})`)} ${btn('বাতিল',`cancelOrder(${o.id})`,'')}</span></div>`}),'কোনো অর্ডার বাকি নেই।')}`],
+['ব্যাকআপ',()=>`<h2>ব্যাকআপ নিন</h2><p>নিচের লেখাটি কপি করে নিজের Gmail-এ পাঠিয়ে রাখুন।</p><textarea id="bk" rows="5" readonly aria-label="ব্যাকআপ">${esc(JSON.stringify(D))}</textarea>${btn('কপি করুন','copy()')}
+<h2>ডাটা ফেরত আনুন</h2><textarea id="rs" rows="5" aria-label="ব্যাকআপ পেস্ট করুন" placeholder="ব্যাকআপের লেখা এখানে পেস্ট করুন"></textarea><p><label><input type="checkbox" id="ry" style="width:auto"> বর্তমান সব ডাটা বদলে যাবে, আমি রাজি</label></p>${btn('ফেরত আনুন','restore()')}`]];
+
+const id=()=>Date.now();
+const icons=['M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4zM9 9h6M9 13h6','M4 8l8-4 8 4v9l-8 4-8-4V8zM4 8l8 4 8-4M12 12v9','M5 5h2l2 11h9l2-8H8M10 20h.01M17 20h.01','M12 4v11M8 11l4 4 4-4M5 20h14'].map(d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`);
+const log=t=>D.log.push({t,d:today()});
+function need(...v){if(v.every(x=>x))return true;say('সব ঘর ঠিকভাবে পূরণ করুন।');return false}
+function addShop(){const n=$('sn').value.trim(),d=num($('sd').value);if(!need(n,Number.isFinite(d)))return;D.shops.push({id:id(),name:n,due:d});save()}
+function pay(){const s=find(D.shops,$('ps').value),a=num($('pa').value);if(!need(s,a>0))return;s.due-=a;log(`${s.name}: ৳${bn(a)} জমা`);save()}
+function addItem(){const n=$('in').value.trim(),b=num($('ib').value),s=num($('is').value),q=num($('iq').value);if(!need(n,b>0,s>0,q>=0))return;D.items.push({id:id(),name:n,unit:$('iu').value,buy:b,sell:s,qty:q});save()}
+function buy(){const i=find(D.items,$('bi').value),q=num($('bq').value);if(!need(i,q>0))return;i.qty+=q;log(`কেনা: ${i.name} ${bn(q)} ${i.unit}`);save()}
+function addOrder(){const s=$('os').value,i=find(D.items,$('oi').value),q=num($('oq').value);if(!need(s,i,q>0))return;D.orders.push({id:id(),s:+s,i:i.id,q,price:i.sell});save()}
+function confirmOrder(n){const o=find(D.orders,n),s=find(D.shops,o.s),i=find(D.items,o.i);i.qty-=o.q;s.due+=o.q*o.price;log(`${s.name}: ${i.name} ${bn(o.q)} ${i.unit}, ৳${bn(o.q*o.price)} বিক্রি`);D.orders=D.orders.filter(x=>x!==o);save()}
+function cancelOrder(n){D.orders=D.orders.filter(x=>x.id!==n);save()}
+function copy(){const t=$('bk');t.select();const fail=()=>say('লেখাটি চেপে ধরে নিজে কপি করুন।');try{navigator.clipboard.writeText(t.value).then(()=>say('কপি হয়েছে'),fail)}catch(e){fail()}}
+function restore(){if(!$('ry').checked)return say('আগে টিক দিন।');try{const x=JSON.parse($('rs').value);if(!['shops','items','orders','log'].every(k=>Array.isArray(x[k])))throw 0;D=x;save()}catch(e){say('ব্যাকআপের লেখাটি ঠিক নেই। পুরোটা পেস্ট করুন।')}}
+function render(){$('due').textContent='৳'+bn(D.shops.reduce((a,s)=>a+Math.max(s.due,0),0));$('sum').textContent=`বাকি অর্ডার ${bn(D.orders.length)}টি`;
+$('nav').innerHTML=views.map((v,n)=>`<button aria-current="${n==tab}" onclick="tab=${n};say('');render()">${icons[n]}${v[0]}</button>`).join('');$('view').innerHTML=views[tab][1]()}
+render();
+</script></body></html>
